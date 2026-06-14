@@ -1,8 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <sys:String x:Key="WindowTitle">Дапол Ультимейт Плеер</sys:String>
-    <sys:String x:Key="MainTitle">Дапол Ультимейт Плеер</sys:String>
+    <sys:String x:Key="WindowTitle">Радиохлеб Плеер</sys:String>
+    <sys:String x:Key="MainTitle">РАДИОХЛЕБ</sys:String>
     <sys:String x:Key="Subtitle">ПРЕМИУМ МУЗЫКАЛЬНЫЙ ОПЫТ</sys:String>
     <sys:String x:Key="StatusReady">Готово</sys:String>
     <sys:String x:Key="TracksLabel">Треки: {0}</sys:String>
