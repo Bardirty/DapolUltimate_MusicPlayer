@@ -16,6 +16,9 @@
     <SolidColorBrush x:Key="TrackArtistForeground" Color="#B0FFFFFF"/>
     <SolidColorBrush x:Key="TimeSeparatorForeground" Color="#606060"/>
 
+    <!-- Common text color used in dialog windows -->
+    <SolidColorBrush x:Key="TextColor" Color="White"/>
+
     <SolidColorBrush x:Key="XboxAccent" Color="#FF14AE14"/>
 
     <LinearGradientBrush x:Key="WindowBackground" StartPoint="0,0" EndPoint="0,1">
@@ -126,6 +129,13 @@
         </Setter>
     </Style>
 
+    <!-- Compact button for list items -->
+    <Style x:Key="SmallButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonStyle}">
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Margin" Value="4"/>
+    </Style>
+
     <Style x:Key="RoundButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonStyle}">
         <Setter Property="Width" Value="44"/>
         <Setter Property="Height" Value="44"/>
@@ -223,21 +233,23 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                     <Grid>
-                        <Border x:Name="MainBorder" 
-                            CornerRadius="6" 
-                            Background="Transparent"
-                            BorderThickness="0">
-                            <ContentPresenter Margin="{TemplateBinding Padding}"/>
-                        </Border>
-                        <Border x:Name="SelectionBorder" 
-                            CornerRadius="6" 
+                        <Border x:Name="SelectionBorder"
+                            CornerRadius="6"
                             Background="#7014AE14"
                             BorderBrush="#90FFFFFF"
                             BorderThickness="1"
-                            Opacity="0">
+                            Panel.ZIndex="-1"
+                            Opacity="0"
+                            IsHitTestVisible="False">
                             <Border.Effect>
                                 <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.2" Color="#FF107C10"/>
                             </Border.Effect>
+                        </Border>
+                        <Border x:Name="MainBorder"
+                            CornerRadius="6"
+                            Background="Transparent"
+                            BorderThickness="0">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"/>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -365,6 +377,50 @@
         </Setter>
     </Style>
 
+    <!-- Style for password boxes matching text boxes -->
+    <Style x:Key="PasswordBoxStyle" TargetType="PasswordBox">
+        <Setter Property="Background" Value="#30FFFFFF"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{StaticResource XboxGlassWhite}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Border x:Name="MainBorder"
+                           CornerRadius="6"
+                           Background="{TemplateBinding Background}"
+                           BorderBrush="{TemplateBinding BorderBrush}"
+                           BorderThickness="{TemplateBinding BorderThickness}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="5" ShadowDepth="1" Opacity="0.3" Color="#FF107C10"/>
+                        </Border.Effect>
+                        <ScrollViewer x:Name="PART_ContentHost"
+                                     Margin="{TemplateBinding Padding}"
+                                     VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="MainBorder" Property="Background" Value="#40FFFFFF"/>
+                            <Setter TargetName="MainBorder" Property="BorderBrush" Value="#A0FFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="MainBorder" Property="Background" Value="#50FFFFFF"/>
+                            <Setter TargetName="MainBorder" Property="BorderBrush" Value="#FFFFFF"/>
+                            <Setter TargetName="MainBorder" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.5" Color="#FF14AE14"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="XboxComboBoxStyle" TargetType="ComboBox">
         <Setter Property="Background" Value="#30FFFFFF"/>
         <Setter Property="Foreground" Value="White"/>
@@ -377,11 +433,19 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
-                        <Border x:Name="MainBorder" 
-                               CornerRadius="6" 
+                        <ToggleButton x:Name="ToggleButton"
+                                     Grid.ColumnSpan="2"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Focusable="False"
+                                     IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                     ClickMode="Press"/>
+                        <Border x:Name="MainBorder"
+                               CornerRadius="6"
                                Background="{TemplateBinding Background}"
                                BorderBrush="{TemplateBinding BorderBrush}"
-                               BorderThickness="{TemplateBinding BorderThickness}">
+                               BorderThickness="{TemplateBinding BorderThickness}"
+                               IsHitTestVisible="False">
                             <Border.Effect>
                                 <DropShadowEffect BlurRadius="5" ShadowDepth="1" Opacity="0.3" Color="#FF107C10"/>
                             </Border.Effect>
@@ -396,12 +460,13 @@
                                                 ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                                                 Margin="{TemplateBinding Padding}"
                                                 VerticalAlignment="Center"/>
-                                <Path x:Name="Arrow" Grid.Column="1" 
-                                     Data="M0,0 L4,4 L8,0" 
-                                     Fill="White" 
-                                     HorizontalAlignment="Center" 
+                                <Path x:Name="Arrow" Grid.Column="1"
+                                     Data="M0,0 L4,4 L8,0"
+                                     Fill="White"
+                                     HorizontalAlignment="Center"
                                      VerticalAlignment="Center"
-                                     Margin="0,0,10,0"/>
+                                     Margin="0,0,10,0"
+                                     IsHitTestVisible="False"/>
                             </Grid>
                         </Border>
                         <Popup x:Name="PART_Popup" 
@@ -469,6 +534,8 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style x:Key="ComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource XboxComboBoxStyle}"/>
 
     <Style x:Key="TabControlStyle" TargetType="TabControl">
         <Setter Property="Background" Value="Transparent"/>

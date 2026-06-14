@@ -3,8 +3,8 @@ using NAudio.Wave;
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -20,6 +20,10 @@ namespace DapolUltimate_MusicPlayer {
         }
 
         private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e) {
+            // Ignore hotkeys when typing in text boxes so space characters work
+            if (Keyboard.FocusedElement is TextBox)
+                return;
+
             if (e.Key == Key.Space) {
                 PlayPauseButton_Click(null, null);
                 e.Handled = true;
@@ -45,7 +49,19 @@ namespace DapolUltimate_MusicPlayer {
             };
 
             if (dialog.ShowDialog() == true) {
-                playlistPaths = dialog.FileNames.ToList();
+                playlistPaths.Clear();
+                playlistIds.Clear();
+                foreach (var file in dialog.FileNames) {
+                    var id = dbService.AddTrack(new TrackInfo {
+                        Title = Path.GetFileNameWithoutExtension(file),
+                        Path = file,
+                        IsYouTube = false,
+                        CreatedAt = DateTime.Now
+                    });
+                    dbService.AddTrackToPlaylist(currentPlaylistId, id);
+                    playlistPaths.Add(file);
+                    playlistIds.Add(id);
+                }
                 currentTrackIndex = 0;
                 LoadAndPlayFile(playlistPaths[currentTrackIndex]);
                 PlaylistBox.SelectedIndex = currentTrackIndex;
@@ -261,6 +277,10 @@ namespace DapolUltimate_MusicPlayer {
                 PlayPauseButton.Content = "⏸";
 
                 StatusText.Text = $"Now playing: {TrackTitle.Text}";
+                if (userId > 0 && currentTrackIndex >= 0 && currentTrackIndex < playlistIds.Count) {
+                    dbService.RecordPlayback(userId, playlistIds[currentTrackIndex]);
+                    LoadStats();
+                }
             }
             catch (Exception ex) {
                 MessageBox.Show($"Error loading file: {ex.Message}", "Error",
